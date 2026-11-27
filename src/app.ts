@@ -3,7 +3,9 @@ import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
 import cookieParser from "cookie-parser";
+import swaggerUi from "swagger-ui-express";
 import { createCorsOptions } from "./config/cors.config.js";
+import { getSwaggerSpec, swaggerUiOptions } from "./config/swagger.config.js";
 
 import appRoutes from "./routes/app.routes.js";
 import ocrRoutes from "./modules/ocr/routes/ocr.routes.js";
@@ -16,7 +18,11 @@ app.use(savePerformanceMiddleware);
 /**
  * Security
  */
-app.use(helmet());
+app.use(
+    helmet({
+        contentSecurityPolicy: false,
+    }),
+);
 app.use(cookieParser());
 
 app.use(cors(createCorsOptions()));
@@ -37,6 +43,16 @@ app.use(
     }),
 );
 app.use(express.urlencoded({ extended: true }));
+
+/**
+ * Swagger API Documentation
+ */
+app.get("/api-docs.json", (_req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    res.send(getSwaggerSpec());
+});
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(getSwaggerSpec(), swaggerUiOptions));
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(getSwaggerSpec(), swaggerUiOptions));
 
 /**
  * Routes

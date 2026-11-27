@@ -12,6 +12,45 @@ import { validateContentType } from "../../../utils/validations/validateContentT
 const currencyRoutes = Router();
 const currencyController = new CurrencyController();
 
+/**
+ * @openapi
+ * /api/v1/currencies/create:
+ *   post:
+ *     summary: Create a currency
+ *     tags:
+ *       - Currencies
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - code
+ *               - symbol
+ *               - numericCode
+ *               - decimalPlaces
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 example: US Dollar
+ *               code:
+ *                 type: string
+ *                 example: USD
+ *               symbol:
+ *                 type: string
+ *                 example: "$"
+ *               numericCode:
+ *                 type: string
+ *                 example: "840"
+ *               decimalPlaces:
+ *                 type: integer
+ *                 example: 2
+ *     responses:
+ *       201:
+ *         description: Currency created.
+ */
 currencyRoutes.post(
     "/create",
     validateContentType("application/json"),
@@ -20,8 +59,36 @@ currencyRoutes.post(
     currencyController.createCurrency,
 );
 
+/**
+ * @openapi
+ * /api/v1/currencies/getall:
+ *   get:
+ *     summary: List all currencies
+ *     tags:
+ *       - Currencies
+ *     responses:
+ *       200:
+ *         description: Currencies list retrieved.
+ */
 currencyRoutes.get("/getall", currencyController.getCurrencies);
 
+/**
+ * @openapi
+ * /api/v1/currencies/get/{id}:
+ *   get:
+ *     summary: Get currency by ID
+ *     tags:
+ *       - Currencies
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Currency details.
+ */
 currencyRoutes.get("/get", getCurrencyValidation, currencyController.getCurrencyById);
 
 currencyRoutes.get(
@@ -31,6 +98,23 @@ currencyRoutes.get(
     currencyController.getCurrencyById,
 );
 
+/**
+ * @openapi
+ * /api/v1/currencies/get/code/{code}:
+ *   get:
+ *     summary: Get currency by code
+ *     tags:
+ *       - Currencies
+ *     parameters:
+ *       - name: code
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Currency details.
+ */
 currencyRoutes.get("/get/code", getCurrencyValidation, currencyController.getCurrencyByCode);
 
 currencyRoutes.get(
@@ -40,6 +124,34 @@ currencyRoutes.get(
     currencyController.getCurrencyByCode,
 );
 
+/**
+ * @openapi
+ * /api/v1/currencies/update/{id}:
+ *   put:
+ *     summary: Update currency details
+ *     tags:
+ *       - Currencies
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               symbol:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Currency updated.
+ */
 currencyRoutes.put(
     "/update",
     validateContentType("application/json"),
@@ -56,6 +168,34 @@ currencyRoutes.put(
     currencyController.updateCurrency,
 );
 
+/**
+ * @openapi
+ * /api/v1/currencies/update/{id}/status:
+ *   patch:
+ *     summary: Update currency status
+ *     tags:
+ *       - Currencies
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - isActive
+ *             properties:
+ *               isActive:
+ *                 type: boolean
+ *     responses:
+ *       200:
+ *         description: Status updated.
+ */
 currencyRoutes.patch(
     "/update/status",
     validateContentType("application/json"),
@@ -73,6 +213,23 @@ currencyRoutes.patch(
     currencyController.changeCurrencyStatus,
 );
 
+/**
+ * @openapi
+ * /api/v1/currencies/delete/{id}:
+ *   delete:
+ *     summary: Delete currency
+ *     tags:
+ *       - Currencies
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Currency deleted.
+ */
 currencyRoutes.delete(
     "/delete",
     requireBodyFields("id"),

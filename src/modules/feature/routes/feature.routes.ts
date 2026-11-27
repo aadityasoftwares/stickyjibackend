@@ -13,6 +13,37 @@ const featureRoutes = Router();
 
 const featureController = new FeatureController();
 
+/**
+ * @openapi
+ * /api/v1/features/create:
+ *   post:
+ *     summary: Create a system feature definition
+ *     tags:
+ *       - Features
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - code
+ *               - description
+ *               - category
+ *             properties:
+ *               name:
+ *                 type: string
+ *               code:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               category:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Feature created.
+ */
 featureRoutes.post(
     "/create",
     validateContentType("application/json"),
@@ -21,8 +52,36 @@ featureRoutes.post(
     featureController.createFeature,
 );
 
+/**
+ * @openapi
+ * /api/v1/features/getall:
+ *   get:
+ *     summary: List all features
+ *     tags:
+ *       - Features
+ *     responses:
+ *       200:
+ *         description: Features retrieved.
+ */
 featureRoutes.get("/getall", featureController.getFeatures);
 
+/**
+ * @openapi
+ * /api/v1/features/get/{id}:
+ *   get:
+ *     summary: Get feature by ID
+ *     tags:
+ *       - Features
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Feature details.
+ */
 featureRoutes.get("/get", getFeatureValidation, featureController.getFeatureById);
 
 featureRoutes.get(
@@ -32,6 +91,23 @@ featureRoutes.get(
     featureController.getFeatureById,
 );
 
+/**
+ * @openapi
+ * /api/v1/features/get/code/{code}:
+ *   get:
+ *     summary: Get feature by code
+ *     tags:
+ *       - Features
+ *     parameters:
+ *       - name: code
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Feature details.
+ */
 featureRoutes.get("/get/code", getFeatureValidation, featureController.getFeatureByCode);
 
 featureRoutes.get(
@@ -41,6 +117,34 @@ featureRoutes.get(
     featureController.getFeatureByCode,
 );
 
+/**
+ * @openapi
+ * /api/v1/features/update/{id}:
+ *   put:
+ *     summary: Update feature
+ *     tags:
+ *       - Features
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Feature updated.
+ */
 featureRoutes.put(
     "/update",
     validateContentType("application/json"),
@@ -57,6 +161,34 @@ featureRoutes.put(
     featureController.updateFeature,
 );
 
+/**
+ * @openapi
+ * /api/v1/features/update/{id}/status:
+ *   patch:
+ *     summary: Toggle feature status
+ *     tags:
+ *       - Features
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - isActive
+ *             properties:
+ *               isActive:
+ *                 type: boolean
+ *     responses:
+ *       200:
+ *         description: Status updated.
+ */
 featureRoutes.patch(
     "/update/status",
     validateContentType("application/json"),
@@ -74,6 +206,23 @@ featureRoutes.patch(
     featureController.changeFeatureStatus,
 );
 
+/**
+ * @openapi
+ * /api/v1/features/delete/{id}:
+ *   delete:
+ *     summary: Delete feature
+ *     tags:
+ *       - Features
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Feature deleted.
+ */
 featureRoutes.delete(
     "/delete",
     requireBodyFields("id"),

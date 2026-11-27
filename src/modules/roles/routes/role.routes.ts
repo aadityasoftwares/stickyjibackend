@@ -23,6 +23,39 @@ const rolePermission = (action: PermissionAction | PermissionAction[], resource?
 
 roleRoutes.use(authMiddleware);
 
+/**
+ * @openapi
+ * /api/v1/roles/create:
+ *   post:
+ *     summary: Create a new system role
+ *     tags:
+ *       - Roles
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - code
+ *             properties:
+ *               name:
+ *                 type: string
+ *               code:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               permissions:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *     responses:
+ *       201:
+ *         description: Role created.
+ */
 roleRoutes.post(
     "/create",
     validateContentType("application/json"),
@@ -31,6 +64,42 @@ roleRoutes.post(
     roleController.createRole,
 );
 
+/**
+ * @openapi
+ * /api/v1/roles/getall:
+ *   get:
+ *     summary: List all system roles
+ *     tags:
+ *       - Roles
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: page
+ *         in: query
+ *         schema:
+ *           type: integer
+ *       - name: limit
+ *         in: query
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         $ref: '#/components/schemas/PaginatedResponse'
+ *   post:
+ *     summary: Filter system roles
+ *     tags:
+ *       - Roles
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *     responses:
+ *       200:
+ *         $ref: '#/components/schemas/PaginatedResponse'
+ */
 roleRoutes.post(
     ["/", "/getall"],
     validateContentType("application/json"),
@@ -46,6 +115,25 @@ roleRoutes.get(
     roleController.getRoles,
 );
 
+/**
+ * @openapi
+ * /api/v1/roles/get/{id}:
+ *   get:
+ *     summary: Get role by ID
+ *     tags:
+ *       - Roles
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Role details.
+ */
 roleRoutes.get(
     "/get",
     getRoleValidation,
@@ -60,6 +148,25 @@ roleRoutes.get(
     roleController.getRoleById,
 );
 
+/**
+ * @openapi
+ * /api/v1/roles/get/code/{code}:
+ *   get:
+ *     summary: Get role by code
+ *     tags:
+ *       - Roles
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: code
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Role details.
+ */
 roleRoutes.get(
     "/get/code",
     getRoleValidation,
@@ -74,6 +181,36 @@ roleRoutes.get(
     roleController.getRoleByCode,
 );
 
+/**
+ * @openapi
+ * /api/v1/roles/update/{id}:
+ *   put:
+ *     summary: Update role
+ *     tags:
+ *       - Roles
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Role updated.
+ */
 roleRoutes.put(
     "/update",
     validateContentType("application/json"),
@@ -90,6 +227,36 @@ roleRoutes.put(
     roleController.updateRole,
 );
 
+/**
+ * @openapi
+ * /api/v1/roles/update/{id}/status:
+ *   patch:
+ *     summary: Change role status
+ *     tags:
+ *       - Roles
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - isActive
+ *             properties:
+ *               isActive:
+ *                 type: boolean
+ *     responses:
+ *       200:
+ *         description: Status updated.
+ */
 roleRoutes.patch(
     "/update/status",
     validateContentType("application/json"),
@@ -106,6 +273,25 @@ roleRoutes.patch(
     roleController.changeRoleStatus,
 );
 
+/**
+ * @openapi
+ * /api/v1/roles/delete/{id}:
+ *   delete:
+ *     summary: Delete role
+ *     tags:
+ *       - Roles
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Role deleted.
+ */
 roleRoutes.delete(
     "/delete",
     deleteRoleValidation,
