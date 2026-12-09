@@ -6,7 +6,10 @@ import {
     type IWorkspaceAuthorizationContext,
 } from "../../permissions/services/permissionAuthorization.service.js";
 import { BillingScopeType, SubscriptionResource } from "../constants/subscriptionusage.enums.js";
-import { SUBSCRIPTION_USAGE_CONSTANTS } from "../constants/subscriptionusage.constants.js";
+import {
+    SUBSCRIPTION_USAGE_CONSTANTS,
+    isSameUtcMonth,
+} from "../constants/subscriptionusage.constants.js";
 import { SubscriptionUsageMessages } from "../constants/subscriptionusage.messages.js";
 import type {
     IBillingScope,
@@ -61,7 +64,7 @@ export class SubscriptionUsageService {
 
         if (!options?.fresh) {
             const cached = await this.repository.findByScope(scope.type, scopeObjectId);
-            if (cached) {
+            if (cached && isSameUtcMonth(new Date(cached.lastCalculatedAt), new Date())) {
                 let workspaceFolders: IWorkspaceFolderUsage[] | undefined;
                 if (options?.includeFolders) {
                     const ownedWorkspaceIds = await this.repository.findOwnedWorkspaceIds(scopeObjectId);

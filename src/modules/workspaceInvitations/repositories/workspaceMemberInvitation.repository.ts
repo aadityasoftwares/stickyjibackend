@@ -133,7 +133,7 @@ export class WorkspaceMemberInvitationRepository {
         return query.lean().exec();
     }
     findWorkspace(id: string, session?: ClientSession) {
-        const query = WorkspaceModel.findById(id).select("_id name slug ownerId status isPersonal");
+        const query = WorkspaceModel.findById(id).select("_id name slug ownerId status isPersonal visibility");
         if (session) query.session(session);
         return query.lean().exec();
     }

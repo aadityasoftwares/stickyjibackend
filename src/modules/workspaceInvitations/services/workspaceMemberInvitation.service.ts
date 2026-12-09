@@ -5,7 +5,7 @@ import {
     type IWorkspaceAuthorizationContext,
 } from "../../permissions/services/permissionAuthorization.service.js";
 import { PermissionAction } from "../../permissions/constants/permission.enums.js";
-import { WorkspaceStatus } from "../../workspace/constants/workspace.enums.js";
+import { WorkspaceStatus, WorkspaceVisibility } from "../../workspace/constants/workspace.enums.js";
 import {
     invitationCreateSchema,
     invitationUpdateSchema,
@@ -859,12 +859,12 @@ export class WorkspaceMemberInvitationService {
         if (!Types.ObjectId.isValid(id)) throw new AppError(WorkspaceMemberInvitationMessages.NOT_FOUND, 404);
     }
 
-    private assertWorkspaceEligible<T extends { status: WorkspaceStatus; isPersonal: boolean }>(
-        workspace: T | null,
-    ): asserts workspace is T {
+    private assertWorkspaceEligible<
+        T extends { status: WorkspaceStatus; isPersonal: boolean; visibility?: WorkspaceVisibility },
+    >(workspace: T | null): asserts workspace is T {
         if (!workspace) throw new AppError(WorkspaceMemberInvitationMessages.WORKSPACE_NOT_FOUND, 404);
         permissionAuthorizationService.assertWorkspaceState(workspace.status);
-        if (workspace.isPersonal)
+        if (workspace.isPersonal && workspace.visibility === WorkspaceVisibility.PRIVATE)
             throw new AppError(WorkspaceMemberInvitationMessages.PERSONAL_WORKSPACE, 400);
     }
 

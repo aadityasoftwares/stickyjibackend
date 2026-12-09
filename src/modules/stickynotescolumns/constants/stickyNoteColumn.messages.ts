@@ -44,6 +44,7 @@ export const StickyNoteColumnMessages = {
     CANNOT_SET_TYPE: "Sticky note column type cannot be set manually.",
     CANNOT_SET_SYSTEM_FLAG: "Sticky note column system flag cannot be set manually.",
 
+    CANNOT_UPDATE_SYSTEM_COLUMN: "System default sticky note columns cannot be changed.",
     CANNOT_DELETE_SYSTEM_COLUMN: "Default sticky note columns cannot be deleted.",
     DEFAULT_TODO_COLUMN_NOT_FOUND: "Default To do column could not be found.",
 

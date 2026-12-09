@@ -496,6 +496,20 @@ test("11 & 12. Delete column moves sticky notes to default To do column and syst
         String(users.owner),
     );
     const todoCol = defaults.find((c) => c.type === StickyNoteColumnType.TODO);
+    const completedCol = defaults.find((c) => c.type === StickyNoteColumnType.COMPLETED);
+
+    // Reject update of system default columns (Completed / To do)
+    const sysUpdCompletedRes = await request("PUT", `/update/${completedCol.id}`, "owner", {
+        name: "Done",
+    });
+    assert.equal(sysUpdCompletedRes.status, 400);
+    assert.equal(sysUpdCompletedRes.body.message, StickyNoteColumnMessages.CANNOT_UPDATE_SYSTEM_COLUMN);
+
+    const sysUpdTodoRes = await request("PUT", `/update/${todoCol.id}`, "owner", {
+        name: "Backlog",
+    });
+    assert.equal(sysUpdTodoRes.status, 400);
+    assert.equal(sysUpdTodoRes.body.message, StickyNoteColumnMessages.CANNOT_UPDATE_SYSTEM_COLUMN);
 
     // Reject deletion of system column
     const sysDelRes = await request("DELETE", `/delete/${todoCol.id}`, "owner");
