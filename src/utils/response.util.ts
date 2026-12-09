@@ -36,6 +36,17 @@ export class ResponseUtil {
         return response;
     }
 
+    static accepted<T>(message: string, data?: T): ApiResponse<T> {
+        const response: ApiResponse<T> = {
+            success: true,
+            message,
+        };
+
+        if (data !== undefined) response.data = data;
+
+        return response;
+    }
+
     static badRequest(message = "Bad request", error?: unknown): ApiResponse {
         const response: ApiResponse = {
             success: false,

@@ -34,6 +34,7 @@ import subscriptionUsageRoutes from "../modules/subscriptionusage/routes/subscri
 import subscriptionEntitlementRoutes from "../modules/subscriptionentitlement/routes/subscriptionentitlement.routes.js";
 import billingRoutes from "../modules/billing/routes/billing.routes.js";
 import stickyNoteRoutes from "../modules/stickynotes/routes/stickynote.routes.js";
+import ocrRoutes from "../modules/ocr/routes/ocr.routes.js";
 
 const router = Router();
 
@@ -141,5 +142,8 @@ router.use("/stickynoteassignees", savePerformanceModule("stickynotesassignees")
 
 //MANAGE AUDIT LOGS
 router.use("/auditlogs", savePerformanceModule("auditlogs"), auditLogRoutes);
+
+//MANAGE OCR
+router.use("/ocr", savePerformanceModule("ocr"), ocrRoutes);
 
 export default router;

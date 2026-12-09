@@ -30,6 +30,39 @@ const stickyNoteColumnPermission = (
 
 stickyNoteColumnRoutes.use(authMiddleware);
 
+/**
+ * @openapi
+ * /api/v1/stickynotescolumns/create:
+ *   post:
+ *     summary: Create a sticky note column
+ *     tags:
+ *       - Sticky Note Columns
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - workspaceId
+ *               - name
+ *             properties:
+ *               workspaceId:
+ *                 type: string
+ *               workspaceFolderId:
+ *                 type: string
+ *               name:
+ *                 type: string
+ *                 example: In Progress
+ *               color:
+ *                 type: string
+ *                 example: "#F59E0B"
+ *     responses:
+ *       201:
+ *         description: Column created successfully.
+ */
 stickyNoteColumnRoutes.post(
     "/create",
     validateContentType("application/json"),
@@ -38,6 +71,27 @@ stickyNoteColumnRoutes.post(
     stickyNoteColumnController.createStickyNoteColumn,
 );
 
+/**
+ * @openapi
+ * /api/v1/stickynotescolumns/get/{id}:
+ *   get:
+ *     summary: Get sticky note column by ID
+ *     tags:
+ *       - Sticky Note Columns
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Column details retrieved.
+ *       404:
+ *         description: Column not found.
+ */
 stickyNoteColumnRoutes.get(
     "/get/:id",
     getStickyNoteColumnValidation,
@@ -45,6 +99,29 @@ stickyNoteColumnRoutes.get(
     stickyNoteColumnController.getStickyNoteColumnById,
 );
 
+/**
+ * @openapi
+ * /api/v1/stickynotescolumns/getall:
+ *   post:
+ *     summary: List columns with workspace/folder filters
+ *     tags:
+ *       - Sticky Note Columns
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               workspaceId:
+ *                 type: string
+ *               workspaceFolderId:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Columns retrieved.
+ */
 stickyNoteColumnRoutes.post(
     "/getall",
     validateContentType("application/json"),
@@ -53,13 +130,36 @@ stickyNoteColumnRoutes.post(
     stickyNoteColumnController.getStickyNoteColumns,
 );
 
-stickyNoteColumnRoutes.get(
-    ["/", "/getall"],
-    getStickyNoteColumnsValidation,
-    stickyNoteColumnPermission(PermissionAction.READ),
-    stickyNoteColumnController.getStickyNoteColumns,
-);
-
+/**
+ * @openapi
+ * /api/v1/stickynotescolumns/update/{id}:
+ *   put:
+ *     summary: Update column name or color
+ *     tags:
+ *       - Sticky Note Columns
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               color:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Column updated.
+ */
 stickyNoteColumnRoutes.put(
     "/update/:id",
     validateContentType("application/json"),
@@ -68,6 +168,35 @@ stickyNoteColumnRoutes.put(
     stickyNoteColumnController.updateStickyNoteColumn,
 );
 
+/**
+ * @openapi
+ * /api/v1/stickynotescolumns/reorder:
+ *   put:
+ *     summary: Reorder multiple columns
+ *     tags:
+ *       - Sticky Note Columns
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               columns:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                     order:
+ *                       type: integer
+ *     responses:
+ *       200:
+ *         description: Columns reordered.
+ */
 stickyNoteColumnRoutes.put(
     "/reorder",
     validateContentType("application/json"),
@@ -84,6 +213,25 @@ stickyNoteColumnRoutes.put(
     stickyNoteColumnController.reorderStickyNoteColumn,
 );
 
+/**
+ * @openapi
+ * /api/v1/stickynotescolumns/delete/{id}:
+ *   delete:
+ *     summary: Delete sticky note column
+ *     tags:
+ *       - Sticky Note Columns
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Column deleted.
+ */
 stickyNoteColumnRoutes.delete(
     "/delete/:id",
     getStickyNoteColumnValidation,

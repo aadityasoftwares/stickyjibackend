@@ -10,7 +10,10 @@ import { WorkspaceFolderStatus } from "../../workspaceFolders/constants/workspac
 import { StickyNoteStatus } from "../../stickynotes/constants/stickyNote.enums.js";
 import { MediaResourceType, MediaStatus } from "../../media/constants/media.enums.js";
 import { BillingScopeType } from "../constants/subscriptionusage.enums.js";
-import { SUBSCRIPTION_USAGE_CONSTANTS } from "../constants/subscriptionusage.constants.js";
+import {
+    SUBSCRIPTION_USAGE_CONSTANTS,
+    getCurrentMonthlyWindowStart,
+} from "../constants/subscriptionusage.constants.js";
 import type {
     ISubscriptionUsageDocument,
     ISubscriptionUsageFilter,
@@ -141,6 +144,7 @@ export class SubscriptionUsageRepository {
         const query = StickyNoteModel.countDocuments({
             workspaceId: { $in: workspaceIds },
             status: StickyNoteStatus.ACTIVE,
+            createdAt: { $gte: getCurrentMonthlyWindowStart() },
         });
         if (session) query.session(session);
         return query.exec();
@@ -153,6 +157,7 @@ export class SubscriptionUsageRepository {
         const query = StickyNoteModel.countDocuments({
             workspaceId,
             status: StickyNoteStatus.ACTIVE,
+            createdAt: { $gte: getCurrentMonthlyWindowStart() },
         });
         if (session) query.session(session);
         return query.exec();

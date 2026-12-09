@@ -396,6 +396,42 @@ test("8. Archived and trashed sticky notes are excluded from active note count",
     assert.equal(summary.activeStickyNotesUsed, 1);
 });
 
+test("8b. Sticky notes from previous months are excluded and stale monthly cache resets", async () => {
+    const u = await createUser("note-monthly-reset");
+    const ws = await createWorkspace(u, WorkspaceStatus.ACTIVE);
+
+    const prevMonthDate = new Date();
+    prevMonthDate.setUTCMonth(prevMonthDate.getUTCMonth() - 1);
+
+    const oldNote = await createNote(ws._id, StickyNoteStatus.ACTIVE);
+    await StickyNoteModel.collection.updateOne(
+        { _id: oldNote._id },
+        { $set: { createdAt: prevMonthDate } },
+    );
+
+    // Seed stale cached usage from previous month
+    await SubscriptionUsageModel.create({
+        scopeType: BillingScopeType.USER,
+        scopeId: u,
+        workspacesUsed: 1,
+        activeStickyNotesUsed: 500,
+        storageBytesUsed: 0,
+        usersUsed: 1,
+        lastCalculatedAt: prevMonthDate,
+        revision: 1,
+    });
+
+    // Previous month cache must be recalculated for the new month -> 0 notes used
+    const resetSummary = await service.getMyUsage(u);
+    assert.equal(resetSummary.activeStickyNotesUsed, 0);
+    assert.equal(resetSummary.cached, false);
+
+    // Creating a new note this month increments usage to 1
+    await createNote(ws._id, StickyNoteStatus.ACTIVE);
+    const currentSummary = await service.getMyUsage(u, { fresh: true });
+    assert.equal(currentSummary.activeStickyNotesUsed, 1);
+});
+
 test("9. Attachment bytes calculation sums completed file sizes", async () => {
     const u = await createUser("attach-bytes");
     const ws = await createWorkspace(u, WorkspaceStatus.ACTIVE);

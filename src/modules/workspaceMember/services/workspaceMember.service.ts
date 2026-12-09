@@ -15,6 +15,7 @@ import { WorkspaceMemberStatus } from "../constants/workspaceMember.enums.js";
 import { WorkspaceMemberMessages } from "../constants/workspaceMember.messages.js";
 import { WorkspaceMemberRepository } from "../repositories/workspaceMember.repository.js";
 import { WorkspaceRepository } from "../../workspace/repositories/workspace.repository.js";
+import { WorkspaceVisibility } from "../../workspace/constants/workspace.enums.js";
 
 import { RoleScope } from "../../roles/constants/role.enums.js";
 import { SYSTEM_ROLE_CODES } from "../../roles/constants/role.constants.js";
@@ -99,7 +100,7 @@ export class WorkspaceMemberService {
             throw new AppError(WorkspaceMemberMessages.WORKSPACE_NOT_FOUND, 404);
         }
 
-        if (workspace.isPersonal) {
+        if (workspace.isPersonal && workspace.visibility === WorkspaceVisibility.PRIVATE) {
             throw new AppError(WorkspaceMemberMessages.CANNOT_ADD_MEMBERS_TO_PERSONAL_WORKSPACE, 400);
         }
 

@@ -12,6 +12,41 @@ import { validateContentType } from "../../../utils/validations/validateContentT
 const timezoneRoutes = Router();
 const timezoneController = new TimezoneController();
 
+/**
+ * @openapi
+ * /api/v1/timezones/create:
+ *   post:
+ *     summary: Create a timezone entry
+ *     tags:
+ *       - Timezones
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - code
+ *               - countryCode
+ *               - utcOffset
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 example: "Asia/Kolkata"
+ *               code:
+ *                 type: string
+ *                 example: "IST"
+ *               countryCode:
+ *                 type: string
+ *                 example: "IN"
+ *               utcOffset:
+ *                 type: string
+ *                 example: "+05:30"
+ *     responses:
+ *       201:
+ *         description: Timezone created.
+ */
 timezoneRoutes.post(
     "/create",
     validateContentType("application/json"),
@@ -20,11 +55,37 @@ timezoneRoutes.post(
     timezoneController.createTimezone,
 );
 
+/**
+ * @openapi
+ * /api/v1/timezones/getall:
+ *   get:
+ *     summary: List all timezones
+ *     tags:
+ *       - Timezones
+ *     responses:
+ *       200:
+ *         description: Timezones list retrieved.
+ */
 timezoneRoutes.get("/getall", timezoneController.getTimezones);
 
+/**
+ * @openapi
+ * /api/v1/timezones/get/{id}:
+ *   get:
+ *     summary: Get timezone by ID
+ *     tags:
+ *       - Timezones
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Timezone details.
+ */
 timezoneRoutes.get("/get", getTimezoneValidation, timezoneController.getTimezoneById);
-
-timezoneRoutes.get("/get/code", getTimezoneValidation, timezoneController.getTimezoneByCode);
 
 timezoneRoutes.get(
     "/get/:id",
@@ -33,12 +94,74 @@ timezoneRoutes.get(
     timezoneController.getTimezoneById,
 );
 
+/**
+ * @openapi
+ * /api/v1/timezones/get/code/{code}:
+ *   get:
+ *     summary: Get timezone by code
+ *     tags:
+ *       - Timezones
+ *     parameters:
+ *       - name: code
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Timezone details.
+ */
+timezoneRoutes.get("/get/code", getTimezoneValidation, timezoneController.getTimezoneByCode);
+
+/**
+ * @openapi
+ * /api/v1/timezones/get/country/{countryCode}:
+ *   get:
+ *     summary: Get timezones by country code
+ *     tags:
+ *       - Timezones
+ *     parameters:
+ *       - name: countryCode
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Timezones for country.
+ */
 timezoneRoutes.get(
     "/get/country/:countryCode",
     requireRouteParam("countryCode"),
     timezoneController.getTimezonesByCountry,
 );
 
+/**
+ * @openapi
+ * /api/v1/timezones/update/{id}:
+ *   put:
+ *     summary: Update timezone
+ *     tags:
+ *       - Timezones
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Timezone updated.
+ */
 timezoneRoutes.put(
     "/update",
     validateContentType("application/json"),
@@ -55,6 +178,34 @@ timezoneRoutes.put(
     timezoneController.updateTimezone,
 );
 
+/**
+ * @openapi
+ * /api/v1/timezones/update/{id}/status:
+ *   patch:
+ *     summary: Update timezone status
+ *     tags:
+ *       - Timezones
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - isActive
+ *             properties:
+ *               isActive:
+ *                 type: boolean
+ *     responses:
+ *       200:
+ *         description: Status updated.
+ */
 timezoneRoutes.patch(
     "/update/status",
     validateContentType("application/json"),
@@ -72,6 +223,23 @@ timezoneRoutes.patch(
     timezoneController.changeTimezoneStatus,
 );
 
+/**
+ * @openapi
+ * /api/v1/timezones/delete/{id}:
+ *   delete:
+ *     summary: Delete timezone
+ *     tags:
+ *       - Timezones
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Timezone deleted.
+ */
 timezoneRoutes.delete(
     "/delete",
     requireBodyFields("id"),

@@ -339,6 +339,27 @@ test("personal workspaces reject creation and acceptance", async () => {
         fails(400),
     );
 });
+test("personal workspaces allow invitations when visibility is INVITE_ONLY or PUBLIC", async () => {
+    const wsInviteOnly = await workspace({ isPersonal: true, visibility: "INVITE_ONLY" });
+    const wsPublic = await workspace({ isPersonal: true, visibility: "PUBLIC" });
+    const invitee = await user();
+
+    const resInviteOnly = await request("POST", "/create", owner, {
+        workspaceId: String(wsInviteOnly._id),
+        email: invitee.email,
+        roleId: String(roles.WORKSPACE_MEMBER),
+    });
+    assert.equal(resInviteOnly.status, 201);
+    assert.equal(resInviteOnly.body.data.status, "PENDING");
+
+    const resPublic = await request("POST", "/create", owner, {
+        workspaceId: String(wsPublic._id),
+        email: invitee.email,
+        roleId: String(roles.WORKSPACE_MEMBER),
+    });
+    assert.equal(resPublic.status, 201);
+    assert.equal(resPublic.body.data.status, "PENDING");
+});
 test("concurrent acceptance creates exactly one membership and audit", async () => {
     const ws = await workspace();
     const invitee = await user();

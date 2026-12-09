@@ -54,7 +54,7 @@ export const DEFAULT_SUBSCRIPTION_LIMITS = [
     {
         code: FeatureCode.MAX_ACTIVE_STICKY_NOTES,
         name: "Active sticky notes",
-        description: "Aggregate active notes across all owned workspaces.",
+        description: "Monthly active notes across all owned workspaces (resets every calendar month).",
         scope: "SUBSCRIPTION_OWNER",
         unit: "COUNT",
         limitType: PlanFeatureLimitType.COUNT,

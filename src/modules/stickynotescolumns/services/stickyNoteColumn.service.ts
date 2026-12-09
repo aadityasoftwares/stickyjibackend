@@ -230,6 +230,9 @@ export class StickyNoteColumnService {
 
         const column = await this.stickyNoteColumnRepository.findById(id);
         if (!column) throw new AppError(StickyNoteColumnMessages.NOT_FOUND, 404);
+        if (column.isSystem || column.type === StickyNoteColumnType.COMPLETED) {
+            throw new AppError(StickyNoteColumnMessages.CANNOT_UPDATE_SYSTEM_COLUMN, 400);
+        }
 
         const workspaceId = column.workspaceId.toString();
         const workspaceFolderId = column.workspaceFolderId.toString();
@@ -489,7 +492,9 @@ export class StickyNoteColumnService {
 
         const column = await this.stickyNoteColumnRepository.findById(id);
         if (!column) throw new AppError(StickyNoteColumnMessages.NOT_FOUND, 404);
-        if (column.isSystem) throw new AppError(StickyNoteColumnMessages.CANNOT_DELETE_SYSTEM_COLUMN, 400);
+        if (column.isSystem || column.type === StickyNoteColumnType.COMPLETED) {
+            throw new AppError(StickyNoteColumnMessages.CANNOT_DELETE_SYSTEM_COLUMN, 400);
+        }
 
         const workspaceId = column.workspaceId.toString();
         const workspaceFolderId = column.workspaceFolderId.toString();

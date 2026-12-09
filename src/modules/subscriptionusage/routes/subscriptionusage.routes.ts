@@ -21,14 +21,97 @@ const adminPermission = (action: PermissionAction) =>
 
 subscriptionUsageRoutes.use(authMiddleware);
 
+/**
+ * @openapi
+ * /api/v1/subscriptionusage/me:
+ *   get:
+ *     summary: Get current authenticated user's subscription usage
+ *     tags:
+ *       - Subscription Usage
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Usage metrics retrieved.
+ */
 subscriptionUsageRoutes.get(["/me", "/current"], getSubscriptionUsageValidation, controller.getMyUsage);
+
+/**
+ * @openapi
+ * /api/v1/subscriptionusage/summary:
+ *   get:
+ *     summary: Get usage summary across active limits
+ *     tags:
+ *       - Subscription Usage
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Usage summary.
+ */
 subscriptionUsageRoutes.get("/summary", getSubscriptionUsageValidation, controller.getSummary);
+
+/**
+ * @openapi
+ * /api/v1/subscriptionusage/workspace/{workspaceId}:
+ *   get:
+ *     summary: Get subscription usage for a specific workspace
+ *     tags:
+ *       - Subscription Usage
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: workspaceId
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Workspace usage details.
+ */
 subscriptionUsageRoutes.get(
     "/workspace/:workspaceId",
     getWorkspaceUsageValidation,
     controller.getWorkspaceUsage,
 );
 
+/**
+ * @openapi
+ * /api/v1/subscriptionusage/admin/getall:
+ *   get:
+ *     summary: Admin list subscription usages
+ *     tags:
+ *       - Subscription Usage
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - name: page
+ *         in: query
+ *         schema:
+ *           type: integer
+ *       - name: limit
+ *         in: query
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         $ref: '#/components/schemas/PaginatedResponse'
+ *   post:
+ *     summary: Admin filter subscription usages
+ *     tags:
+ *       - Subscription Usage
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *     responses:
+ *       200:
+ *         $ref: '#/components/schemas/PaginatedResponse'
+ */
 subscriptionUsageRoutes.get(
     "/admin/getall",
     adminPermission(PermissionAction.READ),
@@ -42,6 +125,7 @@ subscriptionUsageRoutes.post(
     getSubscriptionUsageListValidation,
     controller.getAdminUsageList,
 );
+
 subscriptionUsageRoutes.get(
     "/getall",
     adminPermission(PermissionAction.READ),
@@ -56,6 +140,24 @@ subscriptionUsageRoutes.post(
     controller.getAdminUsageList,
 );
 
+/**
+ * @openapi
+ * /api/v1/subscriptionusage/admin/reconcile:
+ *   post:
+ *     summary: Admin reconcile usage counts
+ *     tags:
+ *       - Subscription Usage
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *     responses:
+ *       200:
+ *         description: Usage reconciled successfully.
+ */
 subscriptionUsageRoutes.post(
     "/admin/reconcile",
     json,
